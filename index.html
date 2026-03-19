@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospitais Universitários EBSERH</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css"
+        crossorigin="" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+
+<body>
+
+    <div class="layout">
+        <!-- Mapa à esquerda -->
+        <main class="map-container">
+            <div id="map"></div>
+        </main>
+
+        <!-- Painel Lateral à direita -->
+        <aside class="side-panel">
+
+            <header class="panel-header">
+                <h1 id="hospital-title">Selecione um Hospital</h1>
+                <p id="hospital-subtitle">Clique em um marcador no mapa para ver os detalhes.</p>
+            </header>
+
+            <!-- Tabs Navigation -->
+            <nav class="tabs" id="tabs-nav" style="display: none;">
+                <button class="tab-btn active" data-tab="tab-gerais">Informações Gerais</button>
+                <button class="tab-btn" data-tab="tab-leitos">Leitos</button>
+                <button class="tab-btn" data-tab="tab-especialidades">Especialidades</button>
+                <button class="tab-btn" data-tab="tab-urgencia">Urgência / Emergência</button>
+            </nav>
+
+            <!-- Tabs Content -->
+            <div class="tab-content-container" id="tab-contents" style="display: none;">
+
+                <!-- Tab 1: Informações Gerais -->
+                <div class="tab-pane active" id="tab-gerais">
+                    <div class="info-group">
+                        <span class="info-label">Hospital:</span>
+                        <span class="info-value" id="val-hospital"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">CNES:</span>
+                        <span class="info-value" id="val-cnes"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Universidade:</span>
+                        <span class="info-value" id="val-universidade"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">UF:</span>
+                        <span class="info-value" id="val-uf"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Município:</span>
+                        <span class="info-value" id="val-municipio"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Região:</span>
+                        <span class="info-value" id="val-regiao"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Data de Criação:</span>
+                        <span class="info-value" id="val-data"></span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Fluxo de Clientela:</span>
+                        <span class="info-value" id="val-fluxo"></span>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Leitos -->
+                <div class="tab-pane" id="tab-leitos">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Categoria</th>
+                                    <th>Subcategoria</th>
+                                    <th>Nº de Leitos</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-leitos">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Especialidades -->
+                <div class="tab-pane" id="tab-especialidades">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Especialidade</th>
+                                    <th>Ambulatorial (SUS)</th>
+                                    <th>Hospitalar (SUS)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-especialidades">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Urgência e Emergência -->
+                <div class="tab-pane" id="tab-urgencia">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Especialidades de Urgência/Emergência</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-urgencia">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div> <!-- END tab-content-container -->
+
+            <!-- Abaixo: Placeholder antes de clicar num hospital -->
+            <div id="placeholder-message" class="placeholder-msg">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" class="placeholder-icon">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <p>Navegue pelo mapa e selecione um hospital EBSERH para carregar os relatórios extraídos do CNES.</p>
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js" crossorigin=""></script>
+
+    <!-- Custom JS -->
+    <script src="script.js?v=2"></script>
+</body>
+
+</html>
